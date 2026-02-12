@@ -1,0 +1,253 @@
+{
+  "common": {
+    "appName": "SetterAI",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search...",
+    "noResults": "No results found",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "name": "Full name",
+    "confirmPassword": "Confirm password",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "createOrganization": "Create your organization",
+    "organizationName": "Organization name",
+    "signInDescription": "Welcome back! Sign in to your account.",
+    "signUpDescription": "Create your account to get started.",
+    "inviteDescription": "You've been invited to join a team.",
+    "acceptInvite": "Accept invite"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "pipeline": "Pipeline",
+    "conversations": "Conversations",
+    "appointments": "Appointments",
+    "team": "Team",
+    "settings": "Settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "organization": "Organization",
+    "whatsapp": "WhatsApp",
+    "qualification": "Qualification",
+    "integrations": "Integrations",
+    "notifications": "Notifications",
+    "calendar": "Calendar",
+    "resources": "Resources"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "leadsThisWeek": "Leads this week",
+    "qualificationRate": "Qualification rate",
+    "appointmentsToday": "Appointments today",
+    "activeConversations": "Active conversations",
+    "recentActivity": "Recent activity"
+  },
+  "pipeline": {
+    "title": "Pipeline",
+    "newLead": "New lead",
+    "stages": {
+      "new": "New",
+      "contacted": "Contacted",
+      "qualifying": "Qualifying",
+      "qualified": "Qualified",
+      "appointmentScheduled": "Scheduled",
+      "disqualified": "Disqualified"
+    }
+  },
+  "leads": {
+    "title": "Lead details",
+    "contactInfo": "Contact information",
+    "phone": "Phone",
+    "email": "Email",
+    "source": "Source",
+    "stage": "Stage",
+    "score": "Score",
+    "assignedSetter": "Assigned setter",
+    "assignedCloser": "Assigned closer",
+    "timeline": "Timeline",
+    "conversation": "Conversation",
+    "noConversation": "No conversation yet"
+  },
+  "conversations": {
+    "title": "Conversations",
+    "aiHandling": "AI handling",
+    "humanTakeover": "Take over",
+    "handBackToAi": "Hand back to AI",
+    "typeMessage": "Type a message...",
+    "send": "Send",
+    "noConversations": "No conversations yet"
+  },
+  "appointments": {
+    "title": "Appointments",
+    "schedule": "Schedule appointment",
+    "noAppointments": "No appointments scheduled"
+  },
+  "team": {
+    "title": "Team",
+    "inviteMember": "Invite member",
+    "role": "Role",
+    "roles": {
+      "admin": "Admin",
+      "setter": "Setter",
+      "closer": "Closer"
+    },
+    "noMembers": "No team members yet"
+  },
+  "landing": {
+    "nav": {
+      "features": "Features",
+      "howItWorks": "How It Works",
+      "pricing": "Pricing"
+    },
+    "hero": {
+      "badge": "AI-Powered Lead Qualification",
+      "titleStart": "Automate Your Lead Follow-ups with",
+      "titleHighlight": "WhatsApp AI",
+      "subtitle": "SetterAI helps coaches qualify leads automatically via WhatsApp, schedule appointments for qualified prospects, and nurture the rest — all on autopilot.",
+      "benefit1": "Free 14-day trial",
+      "benefit2": "No credit card required",
+      "benefit3": "Setup in 5 minutes"
+    },
+    "features": {
+      "badge": "Features",
+      "title": "Everything you need to convert more leads",
+      "subtitle": "From first contact to booked appointment, SetterAI handles the entire qualification process.",
+      "whatsapp": {
+        "title": "WhatsApp Automation",
+        "description": "AI-powered conversations that qualify leads 24/7 through WhatsApp — the channel your clients already use."
+      },
+      "ai": {
+        "title": "AI Qualification",
+        "description": "Custom AI persona asks your qualifying questions, scores leads, and decides who's ready for a call."
+      },
+      "pipeline": {
+        "title": "Visual Pipeline",
+        "description": "Drag-and-drop Kanban board to track every lead from first contact to booked appointment."
+      },
+      "calendar": {
+        "title": "Smart Scheduling",
+        "description": "Automatically book qualified leads into your Google or Outlook calendar with video meeting links."
+      },
+      "team": {
+        "title": "Team Collaboration",
+        "description": "Invite setters and closers with role-based access. Assign leads and track performance."
+      },
+      "notifications": {
+        "title": "Slack Notifications",
+        "description": "Get instant Slack alerts when leads qualify, appointments are booked, or follow-ups are due."
+      },
+      "forms": {
+        "title": "Form Integrations",
+        "description": "Connect Tally, Typeform, JotForm, or Google Forms. Leads flow in automatically."
+      },
+      "followUps": {
+        "title": "Follow-up Sequences",
+        "description": "Automated nurture sequences for disqualified leads. Share resources and re-engage over time."
+      }
+    },
+    "howItWorks": {
+      "badge": "How It Works",
+      "title": "From lead to appointment in 4 steps",
+      "subtitle": "SetterAI automates the entire journey so you can focus on closing.",
+      "step1": {
+        "title": "Lead Comes In",
+        "description": "A prospect fills out your form (Tally, Typeform, etc.) and is automatically added to your pipeline."
+      },
+      "step2": {
+        "title": "AI Qualifies",
+        "description": "SetterAI sends a WhatsApp greeting and asks your custom qualifying questions via AI conversation."
+      },
+      "step3": {
+        "title": "Appointment Booked",
+        "description": "Qualified leads get auto-booked into your calendar with a Google Meet or Teams link."
+      },
+      "step4": {
+        "title": "You Close",
+        "description": "Show up to the call with a fully qualified prospect. Close the deal and grow your business."
+      }
+    },
+    "pricing": {
+      "badge": "Pricing",
+      "title": "Simple, transparent pricing",
+      "subtitle": "Start free, upgrade when you're ready. No hidden fees.",
+      "period": "mo",
+      "popular": "Most Popular",
+      "starter": {
+        "name": "Starter",
+        "description": "Perfect for solo coaches getting started.",
+        "f1": "Up to 100 leads/month",
+        "f2": "AI qualification via WhatsApp",
+        "f3": "1 form integration",
+        "f4": "Email support"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "For growing coaching businesses.",
+        "f1": "Up to 500 leads/month",
+        "f2": "AI qualification + follow-ups",
+        "f3": "Unlimited form integrations",
+        "f4": "Calendar integration (Google + Outlook)",
+        "f5": "Slack notifications"
+      },
+      "business": {
+        "name": "Business",
+        "description": "For teams and agencies.",
+        "f1": "Unlimited leads",
+        "f2": "Everything in Pro",
+        "f3": "Up to 10 team members",
+        "f4": "Role-based access control",
+        "f5": "Priority support",
+        "f6": "Custom AI persona training"
+      }
+    },
+    "testimonials": {
+      "badge": "Testimonials",
+      "title": "Trusted by coaches worldwide",
+      "t1": {
+        "name": "Sarah Mitchell",
+        "role": "Life Coach, Austin TX",
+        "quote": "SetterAI cut my lead response time from hours to seconds. My qualification rate went up 3x and I'm booking more calls than ever."
+      },
+      "t2": {
+        "name": "Carlos Ramirez",
+        "role": "Business Coach, Mexico City",
+        "quote": "The WhatsApp AI is incredibly natural. My leads don't even realize they're talking to a bot until they're booked on my calendar."
+      },
+      "t3": {
+        "name": "Emma Thompson",
+        "role": "Fitness Coach, London",
+        "quote": "I used to spend 2 hours a day qualifying leads. Now SetterAI does it for me while I focus on my clients. Game changer."
+      }
+    },
+    "cta": {
+      "getStarted": "Get Started Free",
+      "seeHow": "See How It Works",
+      "title": "Ready to automate your lead qualification?",
+      "subtitle": "Join hundreds of coaches who are closing more deals with less effort.",
+      "noCreditCard": "No credit card required. Start your free 14-day trial today."
+    },
+    "footer": {
+      "description": "AI-powered lead qualification and appointment scheduling for coaches.",
+      "product": "Product",
+      "integrations": "Integrations",
+      "formProviders": "Form Providers",
+      "rights": "All rights reserved."
+    }
+  }
+}

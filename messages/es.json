@@ -1,0 +1,253 @@
+{
+  "common": {
+    "appName": "SetterAI",
+    "loading": "Cargando...",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "search": "Buscar...",
+    "noResults": "No se encontraron resultados",
+    "confirm": "Confirmar",
+    "back": "Volver",
+    "next": "Siguiente",
+    "close": "Cerrar"
+  },
+  "auth": {
+    "signIn": "Iniciar sesion",
+    "signUp": "Registrarse",
+    "signOut": "Cerrar sesion",
+    "email": "Correo electronico",
+    "password": "Contrasena",
+    "name": "Nombre completo",
+    "confirmPassword": "Confirmar contrasena",
+    "forgotPassword": "Olvidaste tu contrasena?",
+    "noAccount": "No tienes una cuenta?",
+    "hasAccount": "Ya tienes una cuenta?",
+    "createOrganization": "Crea tu organizacion",
+    "organizationName": "Nombre de la organizacion",
+    "signInDescription": "Bienvenido de vuelta! Inicia sesion en tu cuenta.",
+    "signUpDescription": "Crea tu cuenta para comenzar.",
+    "inviteDescription": "Has sido invitado a unirte a un equipo.",
+    "acceptInvite": "Aceptar invitacion"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "pipeline": "Pipeline",
+    "conversations": "Conversaciones",
+    "appointments": "Citas",
+    "team": "Equipo",
+    "settings": "Configuracion"
+  },
+  "settings": {
+    "title": "Configuracion",
+    "organization": "Organizacion",
+    "whatsapp": "WhatsApp",
+    "qualification": "Calificacion",
+    "integrations": "Integraciones",
+    "notifications": "Notificaciones",
+    "calendar": "Calendario",
+    "resources": "Recursos"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "leadsThisWeek": "Leads esta semana",
+    "qualificationRate": "Tasa de calificacion",
+    "appointmentsToday": "Citas de hoy",
+    "activeConversations": "Conversaciones activas",
+    "recentActivity": "Actividad reciente"
+  },
+  "pipeline": {
+    "title": "Pipeline",
+    "newLead": "Nuevo lead",
+    "stages": {
+      "new": "Nuevo",
+      "contacted": "Contactado",
+      "qualifying": "Calificando",
+      "qualified": "Calificado",
+      "appointmentScheduled": "Agendado",
+      "disqualified": "Descalificado"
+    }
+  },
+  "leads": {
+    "title": "Detalles del lead",
+    "contactInfo": "Informacion de contacto",
+    "phone": "Telefono",
+    "email": "Correo",
+    "source": "Origen",
+    "stage": "Etapa",
+    "score": "Puntuacion",
+    "assignedSetter": "Setter asignado",
+    "assignedCloser": "Closer asignado",
+    "timeline": "Linea de tiempo",
+    "conversation": "Conversacion",
+    "noConversation": "Sin conversacion aun"
+  },
+  "conversations": {
+    "title": "Conversaciones",
+    "aiHandling": "AI gestionando",
+    "humanTakeover": "Tomar control",
+    "handBackToAi": "Devolver a AI",
+    "typeMessage": "Escribe un mensaje...",
+    "send": "Enviar",
+    "noConversations": "Sin conversaciones aun"
+  },
+  "appointments": {
+    "title": "Citas",
+    "schedule": "Agendar cita",
+    "noAppointments": "No hay citas agendadas"
+  },
+  "team": {
+    "title": "Equipo",
+    "inviteMember": "Invitar miembro",
+    "role": "Rol",
+    "roles": {
+      "admin": "Administrador",
+      "setter": "Setter",
+      "closer": "Closer"
+    },
+    "noMembers": "Sin miembros de equipo aun"
+  },
+  "landing": {
+    "nav": {
+      "features": "Funciones",
+      "howItWorks": "Como Funciona",
+      "pricing": "Precios"
+    },
+    "hero": {
+      "badge": "Calificacion de Leads con IA",
+      "titleStart": "Automatiza el Seguimiento de Leads con",
+      "titleHighlight": "WhatsApp AI",
+      "subtitle": "SetterAI ayuda a coaches a calificar leads automaticamente via WhatsApp, agendar citas con prospectos calificados y nutrir al resto — todo en piloto automatico.",
+      "benefit1": "Prueba gratis 14 dias",
+      "benefit2": "Sin tarjeta de credito",
+      "benefit3": "Configura en 5 minutos"
+    },
+    "features": {
+      "badge": "Funciones",
+      "title": "Todo lo que necesitas para convertir mas leads",
+      "subtitle": "Desde el primer contacto hasta la cita agendada, SetterAI maneja todo el proceso de calificacion.",
+      "whatsapp": {
+        "title": "Automatizacion WhatsApp",
+        "description": "Conversaciones con IA que califican leads 24/7 a traves de WhatsApp — el canal que tus clientes ya usan."
+      },
+      "ai": {
+        "title": "Calificacion con IA",
+        "description": "Una IA personalizada hace tus preguntas de calificacion, puntua leads y decide quien esta listo para una llamada."
+      },
+      "pipeline": {
+        "title": "Pipeline Visual",
+        "description": "Tablero Kanban con arrastrar y soltar para rastrear cada lead desde el primer contacto hasta la cita agendada."
+      },
+      "calendar": {
+        "title": "Agendamiento Inteligente",
+        "description": "Agenda automaticamente leads calificados en tu calendario de Google u Outlook con enlaces de videollamada."
+      },
+      "team": {
+        "title": "Colaboracion en Equipo",
+        "description": "Invita setters y closers con acceso basado en roles. Asigna leads y rastrea el rendimiento."
+      },
+      "notifications": {
+        "title": "Notificaciones Slack",
+        "description": "Recibe alertas instantaneas en Slack cuando leads califican, se agendan citas o hay seguimientos pendientes."
+      },
+      "forms": {
+        "title": "Integracion con Formularios",
+        "description": "Conecta Tally, Typeform, JotForm o Google Forms. Los leads llegan automaticamente."
+      },
+      "followUps": {
+        "title": "Secuencias de Seguimiento",
+        "description": "Secuencias automaticas de nutricion para leads descalificados. Comparte recursos y re-engage con el tiempo."
+      }
+    },
+    "howItWorks": {
+      "badge": "Como Funciona",
+      "title": "De lead a cita en 4 pasos",
+      "subtitle": "SetterAI automatiza todo el recorrido para que te enfoques en cerrar.",
+      "step1": {
+        "title": "Llega el Lead",
+        "description": "Un prospecto llena tu formulario (Tally, Typeform, etc.) y se agrega automaticamente a tu pipeline."
+      },
+      "step2": {
+        "title": "La IA Califica",
+        "description": "SetterAI envia un saludo por WhatsApp y hace tus preguntas de calificacion personalizadas via conversacion con IA."
+      },
+      "step3": {
+        "title": "Cita Agendada",
+        "description": "Los leads calificados se agendan automaticamente en tu calendario con un enlace de Google Meet o Teams."
+      },
+      "step4": {
+        "title": "Tu Cierras",
+        "description": "Llega a la llamada con un prospecto totalmente calificado. Cierra el trato y crece tu negocio."
+      }
+    },
+    "pricing": {
+      "badge": "Precios",
+      "title": "Precios simples y transparentes",
+      "subtitle": "Empieza gratis, actualiza cuando estes listo. Sin costos ocultos.",
+      "period": "mes",
+      "popular": "Mas Popular",
+      "starter": {
+        "name": "Starter",
+        "description": "Perfecto para coaches independientes que empiezan.",
+        "f1": "Hasta 100 leads/mes",
+        "f2": "Calificacion con IA via WhatsApp",
+        "f3": "1 integracion de formulario",
+        "f4": "Soporte por email"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Para negocios de coaching en crecimiento.",
+        "f1": "Hasta 500 leads/mes",
+        "f2": "Calificacion con IA + seguimientos",
+        "f3": "Integraciones de formularios ilimitadas",
+        "f4": "Integracion calendario (Google + Outlook)",
+        "f5": "Notificaciones Slack"
+      },
+      "business": {
+        "name": "Business",
+        "description": "Para equipos y agencias.",
+        "f1": "Leads ilimitados",
+        "f2": "Todo en Pro",
+        "f3": "Hasta 10 miembros de equipo",
+        "f4": "Control de acceso por roles",
+        "f5": "Soporte prioritario",
+        "f6": "Entrenamiento personalizado de IA"
+      }
+    },
+    "testimonials": {
+      "badge": "Testimonios",
+      "title": "La confianza de coaches en todo el mundo",
+      "t1": {
+        "name": "Sarah Mitchell",
+        "role": "Life Coach, Austin TX",
+        "quote": "SetterAI redujo mi tiempo de respuesta de horas a segundos. Mi tasa de calificacion aumento 3x y estoy agendando mas llamadas que nunca."
+      },
+      "t2": {
+        "name": "Carlos Ramirez",
+        "role": "Business Coach, Ciudad de Mexico",
+        "quote": "La IA de WhatsApp es increiblemente natural. Mis leads ni se dan cuenta de que hablan con un bot hasta que estan agendados en mi calendario."
+      },
+      "t3": {
+        "name": "Emma Thompson",
+        "role": "Fitness Coach, Londres",
+        "quote": "Solia pasar 2 horas al dia calificando leads. Ahora SetterAI lo hace por mi mientras me enfoco en mis clientes. Un cambio total."
+      }
+    },
+    "cta": {
+      "getStarted": "Empieza Gratis",
+      "seeHow": "Mira Como Funciona",
+      "title": "Listo para automatizar tu calificacion de leads?",
+      "subtitle": "Unete a cientos de coaches que estan cerrando mas tratos con menos esfuerzo.",
+      "noCreditCard": "Sin tarjeta de credito. Empieza tu prueba gratis de 14 dias hoy."
+    },
+    "footer": {
+      "description": "Calificacion de leads con IA y agendamiento de citas para coaches.",
+      "product": "Producto",
+      "integrations": "Integraciones",
+      "formProviders": "Proveedores de Formularios",
+      "rights": "Todos los derechos reservados."
+    }
+  }
+}
