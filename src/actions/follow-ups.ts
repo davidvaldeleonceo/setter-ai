@@ -5,6 +5,7 @@ import { followUpLists, followUpListMembers, leads } from "@/lib/db/schema";
 import { eq, and, desc, lte, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod/v4";
+import { authorizeTeam } from "@/lib/auth/session";
 
 const templateSchema = z.object({
   body: z.string().min(1),
@@ -29,6 +30,7 @@ const updateListSchema = z.object({
 // --- Lists ---
 
 export async function getFollowUpLists(teamId: string) {
+  await authorizeTeam(teamId);
   return db.query.followUpLists.findMany({
     where: eq(followUpLists.teamId, teamId),
     orderBy: [desc(followUpLists.createdAt)],
@@ -39,6 +41,7 @@ export async function createFollowUpList(
   input: z.input<typeof createListSchema>
 ) {
   const data = createListSchema.parse(input);
+  await authorizeTeam(data.teamId);
 
   const [list] = await db
     .insert(followUpLists)
@@ -58,6 +61,7 @@ export async function updateFollowUpList(
   input: z.input<typeof updateListSchema>
 ) {
   const data = updateListSchema.parse(input);
+  await authorizeTeam(data.teamId);
   const { id, teamId, ...updates } = data;
 
   const [list] = await db
@@ -71,6 +75,7 @@ export async function updateFollowUpList(
 }
 
 export async function deleteFollowUpList(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   await db
     .delete(followUpLists)
     .where(and(eq(followUpLists.id, id), eq(followUpLists.teamId, teamId)));

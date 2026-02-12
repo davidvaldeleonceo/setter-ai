@@ -80,7 +80,7 @@ export function ConversationsClient({ teamId, locale }: ConversationsClientProps
               <div className="text-center">
                 <MessageSquare className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" />
                 <p className="text-sm text-muted-foreground">
-                  Select a conversation to start chatting
+                  {t("selectConversation")}
                 </p>
               </div>
             </div>

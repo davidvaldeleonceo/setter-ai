@@ -1,4 +1,4 @@
-import { createHmac } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import type { FormAdapter, NormalizedFormData } from "./normalize";
 
 interface TallyField {
@@ -62,6 +62,10 @@ export const tallyAdapter: FormAdapter = {
     const computed = createHmac("sha256", secret)
       .update(payload)
       .digest("base64");
-    return computed === signature;
+    try {
+      return timingSafeEqual(Buffer.from(computed), Buffer.from(signature));
+    } catch {
+      return false;
+    }
   },
 };

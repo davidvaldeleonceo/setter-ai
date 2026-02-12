@@ -17,7 +17,8 @@ export async function GET(request: NextRequest) {
   const token = searchParams.get("hub.verify_token");
   const challenge = searchParams.get("hub.challenge");
 
-  if (mode === "subscribe" && token) {
+  const expectedToken = process.env.WHATSAPP_VERIFY_TOKEN;
+  if (mode === "subscribe" && token && expectedToken && token === expectedToken) {
     return new NextResponse(challenge, { status: 200 });
   }
 
@@ -66,80 +67,86 @@ export async function POST(request: NextRequest) {
 
       if (!team) continue;
 
-      // 2. Find lead by phone (normalize: strip + prefix)
+      // 2. Process lead + conversation + message in a transaction
       const phone = msg.from.startsWith("+") ? msg.from : `+${msg.from}`;
-      let lead = await db.query.leads.findFirst({
-        where: and(eq(leads.teamId, team.id), eq(leads.phone, phone)),
-      });
 
-      // If no lead exists, create one from the incoming message
-      if (!lead) {
-        const [newLead] = await db
-          .insert(leads)
-          .values({
-            teamId: team.id,
-            name: msg.contactName,
-            phone,
-            source: "api",
-            stage: "new",
+      const { lead, conversation } = await db.transaction(async (tx) => {
+        // Find lead by phone
+        let lead = await tx.query.leads.findFirst({
+          where: and(eq(leads.teamId, team.id), eq(leads.phone, phone)),
+        });
+
+        // If no lead exists, create one from the incoming message
+        if (!lead) {
+          const [newLead] = await tx
+            .insert(leads)
+            .values({
+              teamId: team.id,
+              name: msg.contactName,
+              phone,
+              source: "api",
+              stage: "new",
+            })
+            .returning();
+          lead = newLead;
+        }
+
+        // Find or create conversation
+        let conversation = await tx.query.conversations.findFirst({
+          where: and(
+            eq(conversations.teamId, team.id),
+            eq(conversations.leadId, lead.id),
+            eq(conversations.status, "active")
+          ),
+        });
+
+        if (!conversation) {
+          const [newConvo] = await tx
+            .insert(conversations)
+            .values({
+              teamId: team.id,
+              leadId: lead.id,
+              status: "active",
+              aiEnabled: true,
+              aiMode: "qualification",
+            })
+            .returning();
+          conversation = newConvo;
+        }
+
+        // Insert inbound message
+        await tx.insert(messages).values({
+          teamId: team.id,
+          conversationId: conversation.id,
+          leadId: lead.id,
+          direction: "inbound",
+          senderType: "lead",
+          body: msg.body,
+          deliveryStatus: "delivered",
+          whatsappMessageId: msg.messageId,
+        });
+
+        // Update conversation timestamp and 24-hour window
+        await tx
+          .update(conversations)
+          .set({
+            updatedAt: new Date(),
+            customerWindowExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
           })
-          .returning();
-        lead = newLead;
-      }
+          .where(eq(conversations.id, conversation.id));
 
-      // 3. Find or create conversation
-      let conversation = await db.query.conversations.findFirst({
-        where: and(
-          eq(conversations.teamId, team.id),
-          eq(conversations.leadId, lead.id),
-          eq(conversations.status, "active")
-        ),
+        // Update lead stage if still "new"
+        if (lead.stage === "new") {
+          await tx
+            .update(leads)
+            .set({ stage: "contacted", updatedAt: new Date() })
+            .where(eq(leads.id, lead.id));
+        }
+
+        return { lead, conversation };
       });
 
-      if (!conversation) {
-        const [newConvo] = await db
-          .insert(conversations)
-          .values({
-            teamId: team.id,
-            leadId: lead.id,
-            status: "active",
-            aiEnabled: true,
-            aiMode: "qualification",
-          })
-          .returning();
-        conversation = newConvo;
-      }
-
-      // 4. Insert inbound message
-      await db.insert(messages).values({
-        teamId: team.id,
-        conversationId: conversation.id,
-        leadId: lead.id,
-        direction: "inbound",
-        senderType: "lead",
-        body: msg.body,
-        deliveryStatus: "delivered",
-        whatsappMessageId: msg.messageId,
-      });
-
-      // Update conversation timestamp and 24-hour window
-      await db
-        .update(conversations)
-        .set({
-          updatedAt: new Date(),
-          customerWindowExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-        })
-        .where(eq(conversations.id, conversation.id));
-
-      // Update lead stage if still "new"
-      if (lead.stage === "new") {
-        await db
-          .update(leads)
-          .set({ stage: "contacted", updatedAt: new Date() })
-          .where(eq(leads.id, lead.id));
-      }
-
-      // Queue AI response if enabled
+      // Queue AI response if enabled (outside transaction)
       if (conversation.aiEnabled) {
         await aiQueue.add("process-message", {
           conversationId: conversation.id,

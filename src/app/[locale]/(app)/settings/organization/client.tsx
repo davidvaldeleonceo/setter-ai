@@ -78,23 +78,23 @@ export function OrganizationClient({
       <CardHeader>
         <CardTitle>{t("organization")}</CardTitle>
         <CardDescription>
-          Manage your organization name, timezone, and general preferences.
+          {t("organizationDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label>Organization name</Label>
+          <Label>{t("organizationName")}</Label>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="My Coaching Business"
+            placeholder={t("organizationPlaceholder")}
           />
         </div>
         <div className="space-y-2">
-          <Label>Timezone</Label>
+          <Label>{t("timezone")}</Label>
           <Select value={timezone} onValueChange={setTimezone}>
             <SelectTrigger>
-              <SelectValue placeholder="Select timezone" />
+              <SelectValue placeholder={t("timezonePlaceholder")} />
             </SelectTrigger>
             <SelectContent>
               {TIMEZONES.map((tz) => (
@@ -106,7 +106,7 @@ export function OrganizationClient({
           </Select>
         </div>
         {mutation.error && (
-          <p className="text-sm text-destructive">Failed to save settings</p>
+          <p className="text-sm text-destructive">{t("failedToSave")}</p>
         )}
         <Button
           onClick={() => mutation.mutate({ name, timezone })}
@@ -114,12 +114,12 @@ export function OrganizationClient({
         >
           {saved ? (
             <>
-              <Check className="mr-2 h-4 w-4" /> Saved
+              <Check className="mr-2 h-4 w-4" /> {t("saved")}
             </>
           ) : (
             <>
               <Save className="mr-2 h-4 w-4" />
-              {mutation.isPending ? "Saving..." : "Save settings"}
+              {mutation.isPending ? t("saving") : t("saveSettings")}
             </>
           )}
         </Button>

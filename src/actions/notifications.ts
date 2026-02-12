@@ -5,6 +5,7 @@ import { notificationSettings } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod/v4";
+import { authorizeTeam } from "@/lib/auth/session";
 
 const saveNotificationSchema = z.object({
   teamId: z.string(),
@@ -23,6 +24,7 @@ const saveNotificationSchema = z.object({
 });
 
 export async function getNotificationSettings(teamId: string) {
+  await authorizeTeam(teamId);
   return db.query.notificationSettings.findMany({
     where: eq(notificationSettings.teamId, teamId),
   });
@@ -32,6 +34,7 @@ export async function saveNotificationSetting(
   input: z.input<typeof saveNotificationSchema>
 ) {
   const data = saveNotificationSchema.parse(input);
+  await authorizeTeam(data.teamId);
 
   // Upsert by team + event
   const existing = await db.query.notificationSettings.findFirst({
@@ -67,6 +70,7 @@ export async function saveNotificationSetting(
 }
 
 export async function deleteNotificationSetting(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   await db
     .delete(notificationSettings)
     .where(

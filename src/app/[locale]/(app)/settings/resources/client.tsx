@@ -36,6 +36,7 @@ import {
   createFollowUpList,
   deleteFollowUpList,
 } from "@/actions/follow-ups";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface ResourcesClientProps {
   teamId: string;
@@ -43,6 +44,7 @@ interface ResourcesClientProps {
 
 export function ResourcesClient({ teamId }: ResourcesClientProps) {
   const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const queryClient = useQueryClient();
 
   const { data: resourceList, isLoading: resourcesLoading } = useQuery({
@@ -62,6 +64,9 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
+
+  const [deleteResourceTarget, setDeleteResourceTarget] = useState<string | null>(null);
+  const [deleteListTarget, setDeleteListTarget] = useState<string | null>(null);
 
   // Follow-up list form state
   const [listDialogOpen, setListDialogOpen] = useState(false);
@@ -126,7 +131,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
           <div>
             <CardTitle>{t("resources")}</CardTitle>
             <CardDescription>
-              Manage resource links sent to disqualified leads for nurturing.
+              {t("resourcesDescription")}
             </CardDescription>
           </div>
           <Dialog
@@ -135,39 +140,39 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
           >
             <DialogTrigger asChild>
               <Button size="sm">
-                <Plus className="mr-1 h-4 w-4" /> Add resource
+                <Plus className="mr-1 h-4 w-4" /> {t("addResource")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add Resource</DialogTitle>
+                <DialogTitle>{t("addResourceTitle")}</DialogTitle>
                 <DialogDescription>
-                  Add a link to share with disqualified leads.
+                  {t("addResourceDescription")}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Title</Label>
+                  <Label>{t("resourceTitle")}</Label>
                   <Input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g. Free coaching guide"
+                    placeholder={t("resourceTitlePlaceholder")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>URL</Label>
+                  <Label>{t("resourceUrl")}</Label>
                   <Input
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
-                    placeholder="https://..."
+                    placeholder={t("resourceUrlPlaceholder")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Description (optional)</Label>
+                  <Label>{t("resourceDescriptionLabel")}</Label>
                   <Textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Brief description of this resource"
+                    placeholder={t("resourceDescriptionPlaceholder")}
                     rows={2}
                   />
                 </div>
@@ -177,7 +182,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
                   variant="outline"
                   onClick={() => setResourceDialogOpen(false)}
                 >
-                  Cancel
+                  {tc("cancel")}
                 </Button>
                 <Button
                   onClick={() =>
@@ -192,7 +197,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
                     !title || !url || createResourceMutation.isPending
                   }
                 >
-                  {createResourceMutation.isPending ? "Adding..." : "Add"}
+                  {createResourceMutation.isPending ? t("adding") : tc("create")}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -201,8 +206,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
         <CardContent>
           {!resourceList || resourceList.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              No resources configured yet. Add links to helpful content that
-              will be shared with leads who don't qualify.
+              {t("noResources")}
             </p>
           ) : (
             <div className="space-y-3">
@@ -238,10 +242,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 shrink-0 text-destructive"
-                    onClick={() => {
-                      if (confirm("Delete this resource?"))
-                        deleteResourceMutation.mutate({ id: resource.id });
-                    }}
+                    onClick={() => setDeleteResourceTarget(resource.id)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
@@ -256,35 +257,35 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Follow-up Lists</CardTitle>
+            <CardTitle>{t("followUpLists")}</CardTitle>
             <CardDescription>
-              Automated message sequences for nurturing leads over time.
+              {t("followUpDescription")}
             </CardDescription>
           </div>
           <Dialog open={listDialogOpen} onOpenChange={setListDialogOpen}>
             <DialogTrigger asChild>
               <Button size="sm">
-                <Plus className="mr-1 h-4 w-4" /> Create list
+                <Plus className="mr-1 h-4 w-4" /> {t("createList")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Create Follow-up List</DialogTitle>
+                <DialogTitle>{t("createListTitle")}</DialogTitle>
                 <DialogDescription>
-                  Set up an automated follow-up sequence.
+                  {t("createListDescription")}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>List Name</Label>
+                  <Label>{t("listName")}</Label>
                   <Input
                     value={listName}
                     onChange={(e) => setListName(e.target.value)}
-                    placeholder="e.g. Disqualified lead nurture"
+                    placeholder={t("listNamePlaceholder")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Follow-up cadence (days)</Label>
+                  <Label>{t("cadenceDays")}</Label>
                   <Input
                     type="number"
                     value={cadenceDays}
@@ -293,7 +294,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
                     className="w-24"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Days between each follow-up message.
+                    {t("cadenceHelp")}
                   </p>
                 </div>
               </div>
@@ -302,7 +303,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
                   variant="outline"
                   onClick={() => setListDialogOpen(false)}
                 >
-                  Cancel
+                  {tc("cancel")}
                 </Button>
                 <Button
                   onClick={() =>
@@ -314,7 +315,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
                   }
                   disabled={!listName || createListMutation.isPending}
                 >
-                  {createListMutation.isPending ? "Creating..." : "Create"}
+                  {createListMutation.isPending ? t("creating") : tc("create")}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -323,8 +324,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
         <CardContent>
           {!followUpListData || followUpListData.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              No follow-up lists yet. Create one to set up automated nurture
-              sequences.
+              {t("noFollowUpLists")}
             </p>
           ) : (
             <div className="space-y-3">
@@ -336,9 +336,9 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
                   <div>
                     <span className="text-sm font-medium">{list.name}</span>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span>Every {list.cadenceDays} days</span>
+                      <span>{t("everyDays", { days: list.cadenceDays })}</span>
                       <Badge variant="outline" className="text-[10px]">
-                        {(list.templates as unknown[])?.length ?? 0} templates
+                        {(list.templates as unknown[])?.length ?? 0} {t("templates")}
                       </Badge>
                     </div>
                   </div>
@@ -346,10 +346,7 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-destructive"
-                    onClick={() => {
-                      if (confirm("Delete this follow-up list?"))
-                        deleteListMutation.mutate({ id: list.id });
-                    }}
+                    onClick={() => setDeleteListTarget(list.id)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
@@ -359,6 +356,32 @@ export function ResourcesClient({ teamId }: ResourcesClientProps) {
           )}
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={!!deleteResourceTarget}
+        onOpenChange={(open) => !open && setDeleteResourceTarget(null)}
+        title={tc("delete")}
+        description={t("deleteResourceConfirm")}
+        confirmLabel={tc("delete")}
+        cancelLabel={tc("cancel")}
+        onConfirm={() => {
+          if (deleteResourceTarget) deleteResourceMutation.mutate({ id: deleteResourceTarget });
+          setDeleteResourceTarget(null);
+        }}
+      />
+
+      <ConfirmDialog
+        open={!!deleteListTarget}
+        onOpenChange={(open) => !open && setDeleteListTarget(null)}
+        title={tc("delete")}
+        description={t("deleteListConfirm")}
+        confirmLabel={tc("delete")}
+        cancelLabel={tc("cancel")}
+        onConfirm={() => {
+          if (deleteListTarget) deleteListMutation.mutate({ id: deleteListTarget });
+          setDeleteListTarget(null);
+        }}
+      />
     </div>
   );
 }

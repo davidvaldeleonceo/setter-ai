@@ -44,6 +44,7 @@ import {
   useDeleteFormIntegration,
   useRegenerateWebhookSecret,
 } from "@/hooks/use-form-integrations";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 const PROVIDERS = [
   {
@@ -74,6 +75,7 @@ interface IntegrationsClientProps {
 
 export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
   const t = useTranslations("settings");
+  const tc = useTranslations("common");
   const { data: integrations, isLoading } = useFormIntegrations(teamId);
   const createIntegration = useCreateFormIntegration();
   const deleteIntegration = useDeleteFormIntegration();
@@ -86,6 +88,8 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
   const [phoneMapping, setPhoneMapping] = useState("phone");
   const [emailMapping, setEmailMapping] = useState("email");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [regenerateTarget, setRegenerateTarget] = useState<string | null>(null);
 
   const handleCreate = async () => {
     if (!provider) return;
@@ -110,12 +114,10 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this integration?")) return;
     await deleteIntegration.mutateAsync({ id, teamId });
   };
 
   const handleRegenerate = async (id: string) => {
-    if (!confirm("Regenerating the secret will invalidate the current webhook. Continue?")) return;
     await regenerateSecret.mutateAsync({ id, teamId });
   };
 
@@ -144,30 +146,30 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
           <div>
             <CardTitle>{t("integrations")}</CardTitle>
             <CardDescription>
-              Connect forms to automatically receive leads via webhooks.
+              {t("integrationsDescription")}
             </CardDescription>
           </div>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add integration
+                {t("addIntegration")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add form integration</DialogTitle>
+                <DialogTitle>{t("addIntegrationTitle")}</DialogTitle>
                 <DialogDescription>
-                  Select a form provider and configure field mapping.
+                  {t("addIntegrationDescription")}
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Provider</Label>
+                  <Label>{t("provider")}</Label>
                   <Select value={provider} onValueChange={setProvider}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a provider" />
+                      <SelectValue placeholder={t("selectProvider")} />
                     </SelectTrigger>
                     <SelectContent>
                       {PROVIDERS.map((p) => (
@@ -180,19 +182,18 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Label (optional)</Label>
+                  <Label>{t("labelOptional")}</Label>
                   <Input
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
-                    placeholder="e.g. Main lead form"
+                    placeholder={t("labelPlaceholder")}
                   />
                 </div>
 
                 <div className="space-y-3 rounded-lg border p-4">
-                  <p className="text-sm font-medium">Field Mapping</p>
+                  <p className="text-sm font-medium">{t("fieldMapping")}</p>
                   <p className="text-xs text-muted-foreground">
-                    Map your form field names to lead fields. The adapter will
-                    auto-detect common names, but you can override here.
+                    {t("fieldMappingHelp")}
                   </p>
                   <div className="grid gap-3">
                     <div className="flex items-center gap-2">
@@ -231,13 +232,13 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
                   variant="outline"
                   onClick={() => setDialogOpen(false)}
                 >
-                  Cancel
+                  {tc("cancel")}
                 </Button>
                 <Button
                   onClick={handleCreate}
                   disabled={!provider || createIntegration.isPending}
                 >
-                  {createIntegration.isPending ? "Creating..." : "Create"}
+                  {createIntegration.isPending ? t("creating") : tc("create")}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -247,9 +248,7 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
         <CardContent>
           {!integrations || integrations.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              No form integrations configured yet. Add a Tally, Typeform,
-              JotForm, or Google Forms integration to start receiving leads
-              automatically.
+              {t("noIntegrations")}
             </p>
           ) : (
             <div className="space-y-4">
@@ -284,8 +283,8 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8"
-                          onClick={() => handleRegenerate(integration.id)}
-                          title="Regenerate secret"
+                          onClick={() => setRegenerateTarget(integration.id)}
+                          title={t("regenerateSecret")}
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
                         </Button>
@@ -293,7 +292,7 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-destructive"
-                          onClick={() => handleDelete(integration.id)}
+                          onClick={() => setDeleteTarget(integration.id)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -302,7 +301,7 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
 
                     <div className="space-y-1">
                       <Label className="text-xs text-muted-foreground">
-                        Webhook URL
+                        {t("webhookUrl")}
                       </Label>
                       <div className="flex items-center gap-2">
                         <code className="flex-1 truncate rounded bg-muted px-2 py-1 text-xs">
@@ -333,7 +332,7 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
                     </div>
 
                     <div className="text-xs text-muted-foreground">
-                      Created{" "}
+                      {t("created")}{" "}
                       {new Date(integration.createdAt).toLocaleDateString()}
                     </div>
                   </div>
@@ -343,6 +342,33 @@ export function IntegrationsClient({ teamId }: IntegrationsClientProps) {
           )}
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title={tc("delete")}
+        description={t("deleteIntegrationConfirm")}
+        confirmLabel={tc("delete")}
+        cancelLabel={tc("cancel")}
+        onConfirm={() => {
+          if (deleteTarget) handleDelete(deleteTarget);
+          setDeleteTarget(null);
+        }}
+      />
+
+      <ConfirmDialog
+        open={!!regenerateTarget}
+        onOpenChange={(open) => !open && setRegenerateTarget(null)}
+        title={t("regenerateSecret")}
+        description={t("regenerateConfirm")}
+        confirmLabel={tc("confirm")}
+        cancelLabel={tc("cancel")}
+        variant="default"
+        onConfirm={() => {
+          if (regenerateTarget) handleRegenerate(regenerateTarget);
+          setRegenerateTarget(null);
+        }}
+      />
     </div>
   );
 }

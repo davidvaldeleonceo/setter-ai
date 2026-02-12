@@ -49,3 +49,20 @@ export const STAGE_COLORS: Record<LeadStage, string> = {
   appointment_scheduled: "bg-stage-scheduled",
   disqualified: "bg-stage-disqualified",
 };
+
+export const STAGE_LABELS: Record<LeadStage, string> = {
+  new: "New",
+  contacted: "Contacted",
+  qualifying: "Qualifying",
+  qualified: "Qualified",
+  appointment_scheduled: "Scheduled",
+  disqualified: "Disqualified",
+};
+
+export const APPOINTMENT_STATUS_CONFIG = {
+  scheduled: { label: "Scheduled", color: "bg-blue-100 text-blue-700" },
+  confirmed: { label: "Confirmed", color: "bg-emerald-100 text-emerald-700" },
+  completed: { label: "Completed", color: "bg-gray-100 text-gray-700" },
+  cancelled: { label: "Cancelled", color: "bg-red-100 text-red-700" },
+  no_show: { label: "No Show", color: "bg-amber-100 text-amber-700" },
+} as const;

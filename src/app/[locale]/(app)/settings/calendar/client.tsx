@@ -57,8 +57,7 @@ export function CalendarSettingsClient({
       <CardHeader>
         <CardTitle>{t("calendar")}</CardTitle>
         <CardDescription>
-          Connect your calendar to automatically create events for scheduled
-          appointments.
+          {t("calendarDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -67,21 +66,21 @@ export function CalendarSettingsClient({
           <div className="flex items-center gap-3">
             <Calendar className="h-5 w-5 text-muted-foreground" />
             <div>
-              <p className="font-medium">Google Calendar</p>
+              <p className="font-medium">{t("googleCalendar")}</p>
               <p className="text-sm text-muted-foreground">
                 {googleConfigured
-                  ? "Create Google Meet links automatically"
-                  : "Configure GOOGLE_CLIENT_ID to enable"}
+                  ? t("googleEnabled")
+                  : t("googleDisabled")}
               </p>
             </div>
           </div>
           {googleConfigured ? (
             <Button variant="outline" onClick={handleGoogleConnect}>
               <ExternalLink className="mr-2 h-4 w-4" />
-              Connect
+              {t("connect")}
             </Button>
           ) : (
-            <Badge variant="secondary">Not configured</Badge>
+            <Badge variant="secondary">{t("notConfigured")}</Badge>
           )}
         </div>
 
@@ -90,36 +89,35 @@ export function CalendarSettingsClient({
           <div className="flex items-center gap-3">
             <Calendar className="h-5 w-5 text-muted-foreground" />
             <div>
-              <p className="font-medium">Outlook Calendar</p>
+              <p className="font-medium">{t("outlookCalendar")}</p>
               <p className="text-sm text-muted-foreground">
                 {outlookConfigured
-                  ? "Create Teams meeting links automatically"
-                  : "Configure MICROSOFT_CLIENT_ID to enable"}
+                  ? t("outlookEnabled")
+                  : t("outlookDisabled")}
               </p>
             </div>
           </div>
           {outlookConfigured ? (
             <Button variant="outline" onClick={handleOutlookConnect}>
               <ExternalLink className="mr-2 h-4 w-4" />
-              Connect
+              {t("connect")}
             </Button>
           ) : (
-            <Badge variant="secondary">Not configured</Badge>
+            <Badge variant="secondary">{t("notConfigured")}</Badge>
           )}
         </div>
 
         <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-          <p className="font-medium">Setup Instructions</p>
+          <p className="font-medium">{t("setupInstructions")}</p>
           <ol className="mt-2 list-inside list-decimal space-y-1">
             <li>
-              Create OAuth credentials in the Google Cloud Console or Azure
-              Portal
+              {t("setupStep1")}
             </li>
             <li>
-              Add the client ID and secret to your environment variables
+              {t("setupStep2")}
             </li>
             <li>
-              Set the redirect URI to{" "}
+              {t("setupStep3")}{" "}
               <code className="rounded bg-muted px-1">
                 {typeof window !== "undefined"
                   ? window.location.origin
@@ -127,7 +125,7 @@ export function CalendarSettingsClient({
                 /api/calendar/[provider]/callback
               </code>
             </li>
-            <li>Click Connect to authorize access</li>
+            <li>{t("setupStep4")}</li>
           </ol>
         </div>
       </CardContent>

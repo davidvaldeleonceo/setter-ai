@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, jsonb, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, jsonb, pgEnum, index } from "drizzle-orm/pg-core";
 import { createId } from "../utils";
 import { teams } from "./teams";
 
@@ -19,4 +19,6 @@ export const notificationSettings = pgTable("notification_settings", {
   config: jsonb("config").default({}).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("notification_settings_team_id_idx").on(table.teamId),
+]);

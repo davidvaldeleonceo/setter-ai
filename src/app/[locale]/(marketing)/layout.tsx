@@ -1,7 +1,43 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "landing" });
+
+  const title = `SetterAI — ${t("hero.badge")}`;
+  const description = t("hero.subtitle");
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: locale === "es" ? "es_ES" : "en_US",
+      siteName: "SetterAI",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+    alternates: {
+      languages: {
+        en: "/en",
+        es: "/es",
+      },
+    },
+  };
+}
 
 export default async function MarketingLayout({
   children,

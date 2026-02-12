@@ -23,13 +23,13 @@ import {
   deleteNotificationSetting,
 } from "@/actions/notifications";
 
-const EVENTS = [
-  { value: "lead_created", label: "New Lead Created" },
-  { value: "lead_qualified", label: "Lead Qualified" },
-  { value: "lead_disqualified", label: "Lead Disqualified" },
-  { value: "appointment_scheduled", label: "Appointment Scheduled" },
-  { value: "appointment_cancelled", label: "Appointment Cancelled" },
-  { value: "human_takeover_requested", label: "Human Takeover Requested" },
+const EVENT_KEYS = [
+  "lead_created",
+  "lead_qualified",
+  "lead_disqualified",
+  "appointment_scheduled",
+  "appointment_cancelled",
+  "human_takeover_requested",
 ] as const;
 
 interface NotificationsClientProps {
@@ -83,7 +83,7 @@ export function NotificationsClient({ teamId }: NotificationsClientProps) {
       if (!webhookUrl) return;
       await saveMutation.mutateAsync({
         teamId,
-        event: event as (typeof EVENTS)[number]["value"],
+        event: event as (typeof EVENT_KEYS)[number],
         channel: "slack",
         config: { webhookUrl },
       });
@@ -119,18 +119,18 @@ export function NotificationsClient({ teamId }: NotificationsClientProps) {
         <CardHeader>
           <CardTitle>{t("notifications")}</CardTitle>
           <CardDescription>
-            Configure Slack notifications for lead events.
+            {t("notificationsDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Webhook URL */}
           <div className="space-y-2">
-            <Label>Slack Webhook URL</Label>
+            <Label>{t("slackWebhookUrl")}</Label>
             <div className="flex gap-2">
               <Input
                 value={webhookUrl}
                 onChange={(e) => setWebhookUrl(e.target.value)}
-                placeholder="https://hooks.slack.com/services/..."
+                placeholder={t("slackWebhookPlaceholder")}
                 className="flex-1"
               />
               <Button
@@ -146,26 +146,26 @@ export function NotificationsClient({ teamId }: NotificationsClientProps) {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Create an incoming webhook in your Slack workspace settings.
+              {t("slackWebhookHelp")}
             </p>
           </div>
 
           {/* Event toggles */}
           <div className="space-y-3">
-            <Label>Events</Label>
-            {EVENTS.map((event) => (
+            <Label>{t("events")}</Label>
+            {EVENT_KEYS.map((eventKey) => (
               <div
-                key={event.value}
+                key={eventKey}
                 className="flex items-center justify-between rounded-lg border p-3"
               >
                 <div className="flex items-center gap-3">
                   <Bell className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm">{event.label}</span>
+                  <span className="text-sm">{t(`eventLabels.${eventKey}`)}</span>
                 </div>
                 <Switch
-                  checked={enabledEvents.has(event.value)}
+                  checked={enabledEvents.has(eventKey)}
                   onCheckedChange={(checked) =>
-                    handleToggle(event.value, checked)
+                    handleToggle(eventKey, checked)
                   }
                   disabled={!webhookUrl}
                 />

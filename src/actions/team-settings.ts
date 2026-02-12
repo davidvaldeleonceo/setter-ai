@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod/v4";
 import { revalidatePath } from "next/cache";
 import { encrypt, decrypt } from "@/lib/crypto";
+import { authorizeTeam } from "@/lib/auth/session";
 
 const updateWhatsAppSchema = z.object({
   teamId: z.string(),
@@ -14,6 +15,7 @@ const updateWhatsAppSchema = z.object({
 });
 
 export async function getTeamSettings(teamId: string) {
+  await authorizeTeam(teamId);
   const team = await db.query.teams.findFirst({
     where: eq(teams.id, teamId),
     columns: {
@@ -69,6 +71,7 @@ export async function updateWhatsAppSettings(
   input: z.input<typeof updateWhatsAppSchema>
 ) {
   const data = updateWhatsAppSchema.parse(input);
+  await authorizeTeam(data.teamId);
 
   // Encrypt the API key before storing
   let encryptedApiKey: string;

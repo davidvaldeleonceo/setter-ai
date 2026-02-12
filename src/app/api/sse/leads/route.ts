@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { subscribeToLeadEvents } from "@/lib/events/lead-events";
+import { requireTeam } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,12 @@ export async function GET(request: NextRequest) {
 
   if (!teamId) {
     return new Response("Missing teamId", { status: 400 });
+  }
+
+  // Verify the user owns this team
+  const { teamId: activeTeamId } = await requireTeam();
+  if (teamId !== activeTeamId) {
+    return new Response("Unauthorized", { status: 403 });
   }
 
   const encoder = new TextEncoder();

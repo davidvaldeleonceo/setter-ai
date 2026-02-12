@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, integer, jsonb, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, jsonb, pgEnum, index } from "drizzle-orm/pg-core";
 import { createId } from "../utils";
 import { teams } from "./teams";
 
@@ -34,4 +34,8 @@ export const leads = pgTable("leads", {
   formData: jsonb("form_data"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("leads_team_id_idx").on(table.teamId),
+  index("leads_team_phone_idx").on(table.teamId, table.phone),
+  index("leads_stage_idx").on(table.stage),
+]);

@@ -2,9 +2,10 @@
 
 import { db } from "@/lib/db";
 import { conversations, messages, leads } from "@/lib/db/schema";
-import { eq, and, desc, asc } from "drizzle-orm";
+import { eq, and, desc, asc, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod/v4";
+import { authorizeTeam } from "@/lib/auth/session";
 
 // --- Schemas ---
 
@@ -25,6 +26,20 @@ const toggleAiSchema = z.object({
 // --- Queries ---
 
 export async function getConversations(teamId: string) {
+  await authorizeTeam(teamId);
+
+  // Use a subquery to get last message per conversation (avoids N+1)
+  const lastMessageSubquery = db
+    .select({
+      conversationId: messages.conversationId,
+      body: messages.body,
+      senderType: messages.senderType,
+      createdAt: messages.createdAt,
+      rn: sql<number>`ROW_NUMBER() OVER (PARTITION BY ${messages.conversationId} ORDER BY ${messages.createdAt} DESC)`.as("rn"),
+    })
+    .from(messages)
+    .as("last_msg");
+
   const convos = await db
     .select({
       id: conversations.id,
@@ -38,28 +53,46 @@ export async function getConversations(teamId: string) {
       updatedAt: conversations.updatedAt,
       leadName: leads.name,
       leadPhone: leads.phone,
+      lastMessageBody: lastMessageSubquery.body,
+      lastMessageSenderType: lastMessageSubquery.senderType,
+      lastMessageCreatedAt: lastMessageSubquery.createdAt,
     })
     .from(conversations)
     .innerJoin(leads, eq(conversations.leadId, leads.id))
+    .leftJoin(
+      lastMessageSubquery,
+      and(
+        eq(lastMessageSubquery.conversationId, conversations.id),
+        eq(lastMessageSubquery.rn, 1)
+      )
+    )
     .where(eq(conversations.teamId, teamId))
     .orderBy(desc(conversations.updatedAt));
 
-  // Get last message for each conversation
-  const withLastMessage = await Promise.all(
-    convos.map(async (convo) => {
-      const lastMessage = await db.query.messages.findFirst({
-        where: eq(messages.conversationId, convo.id),
-        orderBy: [desc(messages.createdAt)],
-        columns: { body: true, senderType: true, createdAt: true },
-      });
-      return { ...convo, lastMessage: lastMessage ?? null };
-    })
-  );
-
-  return withLastMessage;
+  return convos.map((convo) => ({
+    id: convo.id,
+    teamId: convo.teamId,
+    leadId: convo.leadId,
+    status: convo.status,
+    aiEnabled: convo.aiEnabled,
+    aiMode: convo.aiMode,
+    customerWindowExpiresAt: convo.customerWindowExpiresAt,
+    createdAt: convo.createdAt,
+    updatedAt: convo.updatedAt,
+    leadName: convo.leadName,
+    leadPhone: convo.leadPhone,
+    lastMessage: convo.lastMessageBody
+      ? {
+          body: convo.lastMessageBody,
+          senderType: convo.lastMessageSenderType,
+          createdAt: convo.lastMessageCreatedAt,
+        }
+      : null,
+  }));
 }
 
 export async function getConversation(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   const convo = await db
     .select({
       id: conversations.id,
@@ -95,6 +128,7 @@ export async function getMessages(conversationId: string) {
 
 export async function sendMessage(input: z.input<typeof sendMessageSchema>) {
   const data = sendMessageSchema.parse(input);
+  await authorizeTeam(data.teamId);
 
   const [message] = await db
     .insert(messages)
@@ -122,6 +156,7 @@ export async function sendMessage(input: z.input<typeof sendMessageSchema>) {
 
 export async function toggleAi(input: z.input<typeof toggleAiSchema>) {
   const data = toggleAiSchema.parse(input);
+  await authorizeTeam(data.teamId);
 
   const [convo] = await db
     .update(conversations)
@@ -144,6 +179,7 @@ export async function toggleAi(input: z.input<typeof toggleAiSchema>) {
 }
 
 export async function createConversation(teamId: string, leadId: string) {
+  await authorizeTeam(teamId);
   // Check if an active conversation already exists
   const existing = await db.query.conversations.findFirst({
     where: and(
@@ -172,6 +208,7 @@ export async function createConversation(teamId: string, leadId: string) {
 }
 
 export async function closeConversation(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   const [convo] = await db
     .update(conversations)
     .set({ status: "closed", updatedAt: new Date() })

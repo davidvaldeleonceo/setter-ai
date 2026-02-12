@@ -41,3 +41,15 @@ export async function requireTeam() {
   }
   return { session, teamId };
 }
+
+/**
+ * Verify the current user owns the given teamId.
+ * Throws a 403 error if the teamId doesn't match the user's active organization.
+ */
+export async function authorizeTeam(teamId: string) {
+  const { session, teamId: activeTeamId } = await requireTeam();
+  if (teamId !== activeTeamId) {
+    throw new Error("Unauthorized: team mismatch");
+  }
+  return { session, teamId: activeTeamId };
+}

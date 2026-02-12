@@ -1,4 +1,4 @@
-import { createHmac } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import type { FormAdapter, NormalizedFormData } from "./normalize";
 
 interface TypeformAnswer {
@@ -88,6 +88,10 @@ export const typeformAdapter: FormAdapter = {
       .update(payload)
       .digest("base64");
     const expected = `sha256=${hash}`;
-    return expected === signature;
+    try {
+      return timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+    } catch {
+      return false;
+    }
   },
 };

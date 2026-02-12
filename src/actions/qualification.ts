@@ -5,6 +5,7 @@ import { qualificationConfigs } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod/v4";
+import { authorizeTeam } from "@/lib/auth/session";
 
 const questionSchema = z.object({
   question: z.string().min(1),
@@ -23,6 +24,7 @@ const saveConfigSchema = z.object({
 });
 
 export async function getQualificationConfig(teamId: string) {
+  await authorizeTeam(teamId);
   const config = await db.query.qualificationConfigs.findFirst({
     where: eq(qualificationConfigs.teamId, teamId),
   });
@@ -33,6 +35,7 @@ export async function saveQualificationConfig(
   input: z.input<typeof saveConfigSchema>
 ) {
   const data = saveConfigSchema.parse(input);
+  await authorizeTeam(data.teamId);
 
   // Upsert: check if config exists
   const existing = await db.query.qualificationConfigs.findFirst({

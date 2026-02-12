@@ -6,6 +6,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod/v4";
 import { emitLeadEvent } from "@/lib/events/lead-events";
+import { authorizeTeam } from "@/lib/auth/session";
 
 // --- Schemas ---
 
@@ -38,6 +39,7 @@ const moveLeadSchema = z.object({
 // --- Actions ---
 
 export async function getLeadsByTeam(teamId: string) {
+  await authorizeTeam(teamId);
   return db.query.leads.findMany({
     where: eq(leads.teamId, teamId),
     orderBy: [desc(leads.createdAt)],
@@ -45,6 +47,7 @@ export async function getLeadsByTeam(teamId: string) {
 }
 
 export async function getLeadsByStage(teamId: string) {
+  await authorizeTeam(teamId);
   const allLeads = await db.query.leads.findMany({
     where: eq(leads.teamId, teamId),
     orderBy: [desc(leads.createdAt)],
@@ -70,6 +73,7 @@ export async function getLeadsByStage(teamId: string) {
 }
 
 export async function getLeadById(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   return db.query.leads.findFirst({
     where: and(eq(leads.id, id), eq(leads.teamId, teamId)),
   });
@@ -77,24 +81,29 @@ export async function getLeadById(id: string, teamId: string) {
 
 export async function createLead(input: z.input<typeof createLeadSchema>) {
   const data = createLeadSchema.parse(input);
+  await authorizeTeam(data.teamId);
 
-  const [lead] = await db
-    .insert(leads)
-    .values({
-      teamId: data.teamId,
-      name: data.name,
-      phone: data.phone,
-      email: data.email,
-      source: data.source,
-      stage: "new",
-    })
-    .returning();
+  const lead = await db.transaction(async (tx) => {
+    const [newLead] = await tx
+      .insert(leads)
+      .values({
+        teamId: data.teamId,
+        name: data.name,
+        phone: data.phone,
+        email: data.email,
+        source: data.source,
+        stage: "new",
+      })
+      .returning();
 
-  // Record initial status
-  await db.insert(leadStatusHistory).values({
-    leadId: lead.id,
-    fromStatus: null,
-    toStatus: "new",
+    // Record initial status
+    await tx.insert(leadStatusHistory).values({
+      leadId: newLead.id,
+      fromStatus: null,
+      toStatus: "new",
+    });
+
+    return newLead;
   });
 
   emitLeadEvent({ type: "lead_created", teamId: data.teamId, lead });
@@ -107,6 +116,7 @@ export async function createLead(input: z.input<typeof createLeadSchema>) {
 
 export async function updateLead(input: z.input<typeof updateLeadSchema>) {
   const data = updateLeadSchema.parse(input);
+  await authorizeTeam(data.teamId);
   const { id, teamId, ...updates } = data;
 
   const [lead] = await db
@@ -125,6 +135,7 @@ export async function updateLead(input: z.input<typeof updateLeadSchema>) {
 
 export async function moveLeadStage(input: z.input<typeof moveLeadSchema>) {
   const data = moveLeadSchema.parse(input);
+  await authorizeTeam(data.teamId);
 
   const current = await db.query.leads.findFirst({
     where: and(eq(leads.id, data.id), eq(leads.teamId, data.teamId)),
@@ -156,6 +167,7 @@ export async function moveLeadStage(input: z.input<typeof moveLeadSchema>) {
 }
 
 export async function deleteLead(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   await db
     .delete(leads)
     .where(and(eq(leads.id, id), eq(leads.teamId, teamId)));

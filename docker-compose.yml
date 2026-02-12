@@ -2,9 +2,9 @@ services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      - DATABASE_URL=postgresql://setter:password@postgres:5432/setterai
+      - DATABASE_URL=postgresql://setter:${POSTGRES_PASSWORD:-password}@postgres:5432/setterai
       - REDIS_URL=redis://redis:6379
     depends_on:
       postgres:
@@ -13,14 +13,20 @@ services:
         condition: service_healthy
     env_file:
       - .env.local
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000/api/auth/session || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   postgres:
     image: postgres:16-alpine
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: setter
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
       POSTGRES_DB: setterai
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -33,7 +39,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:

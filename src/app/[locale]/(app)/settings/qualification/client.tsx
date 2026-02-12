@@ -138,25 +138,24 @@ export function QualificationClient({ teamId }: QualificationClientProps) {
         <CardHeader>
           <CardTitle>{t("qualification")}</CardTitle>
           <CardDescription>
-            Configure how the AI qualifies your leads through WhatsApp
-            conversations.
+            {t("qualificationDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label>AI Persona</Label>
+            <Label>{t("aiPersona")}</Label>
             <Textarea
               value={aiPersona}
               onChange={(e) => setAiPersona(e.target.value)}
               rows={3}
-              placeholder="You are a friendly and professional appointment setter..."
+              placeholder={t("aiPersonaPlaceholder")}
             />
             <p className="text-xs text-muted-foreground">
-              Define the AI's personality and tone for conversations.
+              {t("aiPersonaHelp")}
             </p>
           </div>
           <div className="space-y-2">
-            <Label>Greeting Template</Label>
+            <Label>{t("greetingTemplate")}</Label>
             <Textarea
               value={greetingTemplate}
               onChange={(e) => setGreetingTemplate(e.target.value)}
@@ -164,11 +163,11 @@ export function QualificationClient({ teamId }: QualificationClientProps) {
               placeholder="Hi {name}! Thanks for your interest..."
             />
             <p className="text-xs text-muted-foreground">
-              Use {"{name}"} as a placeholder for the lead's name.
+              {t("greetingHelp")}
             </p>
           </div>
           <div className="space-y-2">
-            <Label>AI Model</Label>
+            <Label>{t("aiModel")}</Label>
             <Select value={model} onValueChange={setModel}>
               <SelectTrigger className="w-48">
                 <SelectValue />
@@ -187,21 +186,20 @@ export function QualificationClient({ teamId }: QualificationClientProps) {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Qualification Questions</CardTitle>
+              <CardTitle>{t("qualificationQuestions")}</CardTitle>
               <CardDescription>
-                Define questions the AI will ask leads. Weights determine how
-                much each answer contributes to the qualification score.
+                {t("questionsDescription")}
               </CardDescription>
             </div>
             <Button variant="outline" size="sm" onClick={addQuestion}>
-              <Plus className="mr-1 h-4 w-4" /> Add question
+              <Plus className="mr-1 h-4 w-4" /> {t("addQuestion")}
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           {questions.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              No questions configured. Add questions for the AI to ask leads.
+              {t("noQuestions")}
             </p>
           ) : (
             <div className="space-y-3">
@@ -224,7 +222,7 @@ export function QualificationClient({ teamId }: QualificationClientProps) {
                   <div className="flex items-center gap-2">
                     <div className="flex items-center gap-1">
                       <Label className="text-xs text-muted-foreground">
-                        Weight
+                        {t("weight")}
                       </Label>
                       <Input
                         type="number"
@@ -249,10 +247,10 @@ export function QualificationClient({ teamId }: QualificationClientProps) {
                 </div>
               ))}
               <p className="text-xs text-muted-foreground">
-                Total weight: {totalWeight}
+                {t("totalWeight")}: {totalWeight}
                 {totalWeight !== 100 && (
                   <span className="ml-1 text-amber-500">
-                    (recommended: 100)
+                    {t("recommendedWeight")}
                   </span>
                 )}
               </p>
@@ -264,14 +262,14 @@ export function QualificationClient({ teamId }: QualificationClientProps) {
       {/* Threshold & Messages */}
       <Card>
         <CardHeader>
-          <CardTitle>Scoring & Responses</CardTitle>
+          <CardTitle>{t("scoringTitle")}</CardTitle>
           <CardDescription>
-            Configure the qualification threshold and response messages.
+            {t("scoringDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label>Qualification Threshold (0-100)</Label>
+            <Label>{t("qualificationThreshold")}</Label>
             <Input
               type="number"
               value={threshold}
@@ -283,11 +281,11 @@ export function QualificationClient({ teamId }: QualificationClientProps) {
               className="w-24"
             />
             <p className="text-xs text-muted-foreground">
-              Leads scoring at or above this threshold are qualified.
+              {t("thresholdHelp")}
             </p>
           </div>
           <div className="space-y-2">
-            <Label>Qualified Message</Label>
+            <Label>{t("qualifiedMessage")}</Label>
             <Textarea
               value={qualifiedMessage}
               onChange={(e) => setQualifiedMessage(e.target.value)}
@@ -295,7 +293,7 @@ export function QualificationClient({ teamId }: QualificationClientProps) {
             />
           </div>
           <div className="space-y-2">
-            <Label>Disqualified Message</Label>
+            <Label>{t("disqualifiedMessage")}</Label>
             <Textarea
               value={disqualifiedMessage}
               onChange={(e) => setDisqualifiedMessage(e.target.value)}
@@ -310,18 +308,18 @@ export function QualificationClient({ teamId }: QualificationClientProps) {
         <Button onClick={handleSave} disabled={mutation.isPending}>
           {saved ? (
             <>
-              <Check className="mr-2 h-4 w-4" /> Saved
+              <Check className="mr-2 h-4 w-4" /> {t("saved")}
             </>
           ) : (
             <>
               <Save className="mr-2 h-4 w-4" />
-              {mutation.isPending ? "Saving..." : "Save qualification settings"}
+              {mutation.isPending ? t("saving") : t("saveQualification")}
             </>
           )}
         </Button>
         {mutation.error && (
           <p className="text-sm text-destructive">
-            {mutation.error.message ?? "Failed to save"}
+            {mutation.error.message ?? t("failedToSave")}
           </p>
         )}
       </div>

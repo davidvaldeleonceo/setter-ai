@@ -5,6 +5,7 @@ import { appointments, leads } from "@/lib/db/schema";
 import { eq, and, desc, gte, lte } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod/v4";
+import { authorizeTeam } from "@/lib/auth/session";
 
 // --- Schemas ---
 
@@ -38,6 +39,7 @@ const updateAppointmentSchema = z.object({
 // --- Queries ---
 
 export async function getAppointments(teamId: string) {
+  await authorizeTeam(teamId);
   return db
     .select({
       id: appointments.id,
@@ -67,6 +69,7 @@ export async function getAppointmentsByDateRange(
   start: Date,
   end: Date
 ) {
+  await authorizeTeam(teamId);
   return db
     .select({
       id: appointments.id,
@@ -94,6 +97,7 @@ export async function getAppointmentsByDateRange(
 }
 
 export async function getAppointment(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   const result = await db
     .select({
       id: appointments.id,
@@ -125,26 +129,31 @@ export async function createAppointment(
   input: z.input<typeof createAppointmentSchema>
 ) {
   const data = createAppointmentSchema.parse(input);
+  await authorizeTeam(data.teamId);
 
-  const [appointment] = await db
-    .insert(appointments)
-    .values({
-      teamId: data.teamId,
-      leadId: data.leadId,
-      closerId: data.closerId,
-      scheduledAt: data.scheduledAt,
-      durationMinutes: data.durationMinutes,
-      meetingLink: data.meetingLink,
-      notes: data.notes,
-      status: "scheduled",
-    })
-    .returning();
+  const appointment = await db.transaction(async (tx) => {
+    const [apt] = await tx
+      .insert(appointments)
+      .values({
+        teamId: data.teamId,
+        leadId: data.leadId,
+        closerId: data.closerId,
+        scheduledAt: data.scheduledAt,
+        durationMinutes: data.durationMinutes,
+        meetingLink: data.meetingLink,
+        notes: data.notes,
+        status: "scheduled",
+      })
+      .returning();
 
-  // Update lead stage to appointment_scheduled
-  await db
-    .update(leads)
-    .set({ stage: "appointment_scheduled", updatedAt: new Date() })
-    .where(eq(leads.id, data.leadId));
+    // Update lead stage to appointment_scheduled
+    await tx
+      .update(leads)
+      .set({ stage: "appointment_scheduled", updatedAt: new Date() })
+      .where(eq(leads.id, data.leadId));
+
+    return apt;
+  });
 
   revalidatePath("/[locale]/appointments", "page");
   revalidatePath("/[locale]/pipeline", "page");
@@ -157,6 +166,7 @@ export async function updateAppointment(
   input: z.input<typeof updateAppointmentSchema>
 ) {
   const data = updateAppointmentSchema.parse(input);
+  await authorizeTeam(data.teamId);
   const { id, teamId, ...updates } = data;
 
   const [appointment] = await db
@@ -172,6 +182,7 @@ export async function updateAppointment(
 }
 
 export async function cancelAppointment(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   const [appointment] = await db
     .update(appointments)
     .set({ status: "cancelled", updatedAt: new Date() })

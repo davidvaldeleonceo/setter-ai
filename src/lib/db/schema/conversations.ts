@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, pgEnum, index } from "drizzle-orm/pg-core";
 import { createId } from "../utils";
 import { teams } from "./teams";
 import { leads } from "./leads";
@@ -26,4 +26,7 @@ export const conversations = pgTable("conversations", {
   customerWindowExpiresAt: timestamp("customer_window_expires_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("conversations_team_status_idx").on(table.teamId, table.status),
+  index("conversations_lead_id_idx").on(table.leadId),
+]);

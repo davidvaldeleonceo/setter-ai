@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { organization } from "@/lib/auth/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 const ROLE_COLORS: Record<string, string> = {
   owner: "bg-amber-100 text-amber-700",
@@ -53,6 +54,7 @@ interface TeamClientProps {
 
 export function TeamClient({ teamId }: TeamClientProps) {
   const t = useTranslations("team");
+  const tc = useTranslations("common");
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -67,6 +69,7 @@ export function TeamClient({ teamId }: TeamClientProps) {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("member");
+  const [removeTarget, setRemoveTarget] = useState<string | null>(null);
 
   const inviteMutation = useMutation({
     mutationFn: async ({ email, role }: { email: string; role: string }) => {
@@ -160,19 +163,19 @@ export function TeamClient({ teamId }: TeamClientProps) {
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Invite Team Member</DialogTitle>
+              <DialogTitle>{t("inviteTitle")}</DialogTitle>
               <DialogDescription>
-                Send an invitation to join your team.
+                {t("inviteDescription")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Email</Label>
+                <Label>{t("email")}</Label>
                 <Input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="colleague@example.com"
+                  placeholder={t("emailPlaceholder")}
                 />
               </div>
               <div className="space-y-2">
@@ -182,8 +185,8 @@ export function TeamClient({ teamId }: TeamClientProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="member">Member</SelectItem>
+                    <SelectItem value="admin">{t("roles.admin")}</SelectItem>
+                    <SelectItem value="member">{t("roles.setter")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -193,13 +196,13 @@ export function TeamClient({ teamId }: TeamClientProps) {
                 variant="outline"
                 onClick={() => setInviteOpen(false)}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
               <Button
                 onClick={() => inviteMutation.mutate({ email, role })}
                 disabled={!email || inviteMutation.isPending}
               >
-                {inviteMutation.isPending ? "Sending..." : "Send Invite"}
+                {inviteMutation.isPending ? t("sending") : t("sendInvite")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -210,8 +213,8 @@ export function TeamClient({ teamId }: TeamClientProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("email")}</TableHead>
               <TableHead>{t("role")}</TableHead>
               <TableHead className="w-16" />
             </TableRow>
@@ -269,18 +272,15 @@ export function TeamClient({ teamId }: TeamClientProps) {
                           >
                             <Shield className="mr-2 h-4 w-4" />
                             {member.role === "admin"
-                              ? "Demote to member"
-                              : "Promote to admin"}
+                              ? t("demoteToMember")
+                              : t("promoteToAdmin")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive"
-                            onClick={() => {
-                              if (confirm("Remove this team member?"))
-                                removeMutation.mutate(member.id);
-                            }}
+                            onClick={() => setRemoveTarget(member.id)}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
-                            Remove
+                            {t("remove")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -292,6 +292,19 @@ export function TeamClient({ teamId }: TeamClientProps) {
           </TableBody>
         </Table>
       </div>
+
+      <ConfirmDialog
+        open={!!removeTarget}
+        onOpenChange={(open) => !open && setRemoveTarget(null)}
+        title={t("remove")}
+        description={t("removeConfirm")}
+        confirmLabel={t("remove")}
+        cancelLabel={tc("cancel")}
+        onConfirm={() => {
+          if (removeTarget) removeMutation.mutate(removeTarget);
+          setRemoveTarget(null);
+        }}
+      />
     </div>
   );
 }

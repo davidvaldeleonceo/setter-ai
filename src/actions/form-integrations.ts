@@ -6,6 +6,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod/v4";
 import { randomBytes } from "crypto";
+import { authorizeTeam } from "@/lib/auth/session";
 
 const createIntegrationSchema = z.object({
   teamId: z.string(),
@@ -24,6 +25,7 @@ const updateIntegrationSchema = z.object({
 });
 
 export async function getFormIntegrations(teamId: string) {
+  await authorizeTeam(teamId);
   return db.query.formIntegrations.findMany({
     where: eq(formIntegrations.teamId, teamId),
     orderBy: [desc(formIntegrations.createdAt)],
@@ -40,6 +42,7 @@ export async function createFormIntegration(
   input: z.input<typeof createIntegrationSchema>
 ) {
   const data = createIntegrationSchema.parse(input);
+  await authorizeTeam(data.teamId);
   const webhookSecret = randomBytes(32).toString("hex");
 
   const [integration] = await db
@@ -61,6 +64,7 @@ export async function updateFormIntegration(
   input: z.input<typeof updateIntegrationSchema>
 ) {
   const data = updateIntegrationSchema.parse(input);
+  await authorizeTeam(data.teamId);
   const { id, teamId, ...updates } = data;
 
   const [integration] = await db
@@ -74,6 +78,7 @@ export async function updateFormIntegration(
 }
 
 export async function deleteFormIntegration(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   await db
     .delete(formIntegrations)
     .where(and(eq(formIntegrations.id, id), eq(formIntegrations.teamId, teamId)));
@@ -82,6 +87,7 @@ export async function deleteFormIntegration(id: string, teamId: string) {
 }
 
 export async function regenerateWebhookSecret(id: string, teamId: string) {
+  await authorizeTeam(teamId);
   const newSecret = randomBytes(32).toString("hex");
 
   const [integration] = await db

@@ -62,42 +62,41 @@ export function WhatsAppSettingsClient({ teamId }: WhatsAppSettingsClientProps) 
       <CardHeader>
         <CardTitle>{t("whatsapp")}</CardTitle>
         <CardDescription>
-          Connect your WhatsApp Business account via 360dialog to send and
-          receive messages.
+          {t("whatsappDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label>Phone Number ID</Label>
+          <Label>{t("phoneNumberId")}</Label>
           <Input
             value={phoneNumberId}
             onChange={(e) => setPhoneNumberId(e.target.value)}
-            placeholder="Enter your WhatsApp Phone Number ID"
+            placeholder={t("phoneNumberIdPlaceholder")}
           />
         </div>
         <div className="space-y-2">
-          <Label>API Key</Label>
+          <Label>{t("apiKey")}</Label>
           <Input
             type="password"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            placeholder="Enter your 360dialog API key"
+            placeholder={t("apiKeyPlaceholder")}
           />
         </div>
         {mutation.error && (
           <p className="text-sm text-destructive">
-            {mutation.error.message ?? "Failed to save settings"}
+            {mutation.error.message ?? t("failedToSave")}
           </p>
         )}
         <Button onClick={handleSave} disabled={mutation.isPending}>
           {saved ? (
             <>
-              <Check className="mr-2 h-4 w-4" /> Saved
+              <Check className="mr-2 h-4 w-4" /> {t("saved")}
             </>
           ) : (
             <>
               <Save className="mr-2 h-4 w-4" />
-              {mutation.isPending ? "Saving..." : "Save WhatsApp settings"}
+              {mutation.isPending ? t("saving") : t("saveWhatsApp")}
             </>
           )}
         </Button>

@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, integer, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, pgEnum, index } from "drizzle-orm/pg-core";
 import { createId } from "../utils";
 import { teams } from "./teams";
 import { leads } from "./leads";
@@ -24,4 +24,6 @@ export const appointments = pgTable("appointments", {
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("appointments_team_scheduled_idx").on(table.teamId, table.scheduledAt),
+]);

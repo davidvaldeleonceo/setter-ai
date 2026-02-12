@@ -20,6 +20,11 @@ const connection = {
   ),
 };
 
+const workerOptions = {
+  connection,
+  concurrency: 5,
+};
+
 // WhatsApp message sending worker
 export const whatsappWorker = new Worker(
   "whatsapp",
@@ -93,7 +98,7 @@ export const whatsappWorker = new Worker(
 
     await sendWhatsAppMessage({ apiKey, to: lead.phone, body: messageBody });
   },
-  { connection }
+  workerOptions
 );
 
 // AI qualification worker
@@ -209,16 +214,18 @@ export const aiWorker = new Worker(
       const threshold = config.qualificationThreshold;
 
       if (result.score >= threshold) {
-        // Qualified
-        await db
-          .update(leads)
-          .set({ stage: "qualified", updatedAt: new Date() })
-          .where(eq(leads.id, leadId));
+        // Qualified — update lead + conversation atomically
+        await db.transaction(async (tx) => {
+          await tx
+            .update(leads)
+            .set({ stage: "qualified", updatedAt: new Date() })
+            .where(eq(leads.id, leadId));
 
-        await db
-          .update(conversations)
-          .set({ aiMode: "appointment_booking", updatedAt: new Date() })
-          .where(eq(conversations.id, conversationId));
+          await tx
+            .update(conversations)
+            .set({ aiMode: "appointment_booking", updatedAt: new Date() })
+            .where(eq(conversations.id, conversationId));
+        });
 
         // Send qualified message
         if (waApiKey) {
@@ -237,16 +244,18 @@ export const aiWorker = new Worker(
           `Score: ${result.score}/${config.qualificationThreshold}`
         );
       } else {
-        // Disqualified
-        await db
-          .update(leads)
-          .set({ stage: "disqualified", updatedAt: new Date() })
-          .where(eq(leads.id, leadId));
+        // Disqualified — update lead + conversation atomically
+        await db.transaction(async (tx) => {
+          await tx
+            .update(leads)
+            .set({ stage: "disqualified", updatedAt: new Date() })
+            .where(eq(leads.id, leadId));
 
-        await db
-          .update(conversations)
-          .set({ aiMode: "off", aiEnabled: false, updatedAt: new Date() })
-          .where(eq(conversations.id, conversationId));
+          await tx
+            .update(conversations)
+            .set({ aiMode: "off", aiEnabled: false, updatedAt: new Date() })
+            .where(eq(conversations.id, conversationId));
+        });
 
         // Send disqualified message
         if (waApiKey) {
@@ -275,27 +284,88 @@ export const aiWorker = new Worker(
         );
     }
   },
-  { connection }
+  workerOptions
 );
 
-// Follow-up worker
+// Follow-up worker — loads due follow-ups, sends messages, updates followUpsSent
 export const followUpWorker = new Worker(
   "follow-ups",
   async (job) => {
-    const { teamId, leadId, body } = job.data;
-    console.log("Processing follow-up job:", { teamId, leadId, body });
-    // TODO: Implement follow-up sequence logic
+    const { getDueFollowUps, markFollowUpSent } = await import(
+      "@/actions/follow-ups"
+    );
+
+    const dueFollowUps = await getDueFollowUps();
+
+    for (const followUp of dueFollowUps) {
+      const templates = (followUp.templates as Array<{ body: string; delayDays: number }>) ?? [];
+      const templateIndex = Math.min(followUp.followUpsSent, templates.length - 1);
+
+      if (templateIndex < 0 || templates.length === 0) continue;
+
+      const template = templates[templateIndex];
+      const messageBody = template.body.replace("{name}", followUp.leadName);
+
+      const waApiKey = await getDecryptedApiKey(followUp.teamId);
+      if (!waApiKey || !followUp.leadPhone) continue;
+
+      try {
+        await sendWhatsAppMessage({
+          apiKey: waApiKey,
+          to: followUp.leadPhone,
+          body: messageBody,
+        });
+
+        await markFollowUpSent(followUp.memberId, followUp.cadenceDays);
+      } catch (error) {
+        console.error("Follow-up send failed:", error);
+        throw error; // Let BullMQ retry
+      }
+    }
   },
-  { connection }
+  workerOptions
 );
 
-// Reminder worker
+// Reminder worker — sends WhatsApp reminder before appointment
 export const reminderWorker = new Worker(
   "reminders",
   async (job) => {
     const { teamId, appointmentId } = job.data;
-    console.log("Processing reminder job:", { teamId, appointmentId });
-    // TODO: Implement appointment reminder logic
+
+    const { appointments } = await import("@/lib/db/schema");
+
+    const appointment = await db.query.appointments.findFirst({
+      where: eq(appointments.id, appointmentId),
+    });
+
+    if (!appointment || appointment.status === "cancelled") return;
+
+    const lead = await db.query.leads.findFirst({
+      where: eq(leads.id, appointment.leadId),
+      columns: { name: true, phone: true },
+    });
+
+    if (!lead?.phone) return;
+
+    const waApiKey = await getDecryptedApiKey(teamId);
+    if (!waApiKey) return;
+
+    const scheduledAt = new Date(appointment.scheduledAt);
+    const timeStr = scheduledAt.toLocaleTimeString(undefined, {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const dateStr = scheduledAt.toLocaleDateString(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+
+    await sendWhatsAppMessage({
+      apiKey: waApiKey,
+      to: lead.phone,
+      body: `Hi ${lead.name}! This is a reminder about your upcoming appointment on ${dateStr} at ${timeStr}. Looking forward to speaking with you!`,
+    });
   },
-  { connection }
+  workerOptions
 );

@@ -54,13 +54,15 @@ import {
   useCancelAppointment,
 } from "@/hooks/use-appointments";
 import { usePipelineLeads } from "@/hooks/use-leads";
+import { APPOINTMENT_STATUS_CONFIG } from "@/types";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
-const STATUS_CONFIG = {
-  scheduled: { label: "Scheduled", color: "bg-blue-100 text-blue-700", icon: Clock },
-  confirmed: { label: "Confirmed", color: "bg-emerald-100 text-emerald-700", icon: CheckCircle2 },
-  completed: { label: "Completed", color: "bg-gray-100 text-gray-700", icon: CheckCircle2 },
-  cancelled: { label: "Cancelled", color: "bg-red-100 text-red-700", icon: XCircle },
-  no_show: { label: "No Show", color: "bg-amber-100 text-amber-700", icon: AlertCircle },
+const STATUS_ICONS = {
+  scheduled: Clock,
+  confirmed: CheckCircle2,
+  completed: CheckCircle2,
+  cancelled: XCircle,
+  no_show: AlertCircle,
 };
 
 interface AppointmentsClientProps {
@@ -69,6 +71,7 @@ interface AppointmentsClientProps {
 
 export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
   const t = useTranslations("appointments");
+  const tc = useTranslations("common");
   const { data: appointmentList, isLoading } = useAppointments(teamId);
   const { data: pipelineData } = usePipelineLeads(teamId);
   const createAppointment = useCreateAppointment();
@@ -81,6 +84,7 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
   const [duration, setDuration] = useState("30");
   const [meetingLink, setMeetingLink] = useState("");
   const [notes, setNotes] = useState("");
+  const [cancelTarget, setCancelTarget] = useState<string | null>(null);
 
   // Get all leads across all stages for the selector
   const allLeads = pipelineData
@@ -109,8 +113,8 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
 
   const handleStatusChange = (id: string, status: string) => {
     if (status === "cancelled") {
-      if (!confirm("Cancel this appointment?")) return;
-      cancelAppointment.mutate({ id, teamId });
+      setCancelTarget(id);
+      return;
     } else {
       updateAppointment.mutate({
         id,
@@ -157,20 +161,20 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Schedule Appointment</DialogTitle>
+              <DialogTitle>{t("scheduleAppointment")}</DialogTitle>
               <DialogDescription>
-                Book a call with a qualified lead.
+                {t("scheduleDescription")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Lead</Label>
+                <Label>{t("lead")}</Label>
                 <Select
                   value={selectedLeadId}
                   onValueChange={setSelectedLeadId}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a lead" />
+                    <SelectValue placeholder={t("selectLead")} />
                   </SelectTrigger>
                   <SelectContent>
                     {allLeads.map((lead) => (
@@ -182,7 +186,7 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Date & Time</Label>
+                <Label>{t("dateTime")}</Label>
                 <Input
                   type="datetime-local"
                   value={scheduledAt}
@@ -190,34 +194,34 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Duration</Label>
+                <Label>{t("duration")}</Label>
                 <Select value={duration} onValueChange={setDuration}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="15">15 minutes</SelectItem>
-                    <SelectItem value="30">30 minutes</SelectItem>
-                    <SelectItem value="45">45 minutes</SelectItem>
-                    <SelectItem value="60">60 minutes</SelectItem>
-                    <SelectItem value="90">90 minutes</SelectItem>
+                    <SelectItem value="15">{t("durations.15")}</SelectItem>
+                    <SelectItem value="30">{t("durations.30")}</SelectItem>
+                    <SelectItem value="45">{t("durations.45")}</SelectItem>
+                    <SelectItem value="60">{t("durations.60")}</SelectItem>
+                    <SelectItem value="90">{t("durations.90")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Meeting Link (optional)</Label>
+                <Label>{t("meetingLink")}</Label>
                 <Input
                   value={meetingLink}
                   onChange={(e) => setMeetingLink(e.target.value)}
-                  placeholder="https://meet.google.com/..."
+                  placeholder={t("meetingLinkPlaceholder")}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Notes (optional)</Label>
+                <Label>{t("notes")}</Label>
                 <Textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Any notes for the closer..."
+                  placeholder={t("notesPlaceholder")}
                   rows={2}
                 />
               </div>
@@ -227,7 +231,7 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
                 variant="outline"
                 onClick={() => setDialogOpen(false)}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
               <Button
                 onClick={handleCreate}
@@ -238,8 +242,8 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
                 }
               >
                 {createAppointment.isPending
-                  ? "Scheduling..."
-                  : "Schedule"}
+                  ? t("scheduling")
+                  : t("schedule")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -248,7 +252,7 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
 
       {/* Upcoming */}
       <div>
-        <h2 className="mb-3 text-lg font-semibold">Upcoming</h2>
+        <h2 className="mb-3 text-lg font-semibold">{t("upcoming")}</h2>
         {upcoming.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
@@ -274,7 +278,7 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
       {/* Past */}
       {past.length > 0 && (
         <div>
-          <h2 className="mb-3 text-lg font-semibold">Past</h2>
+          <h2 className="mb-3 text-lg font-semibold">{t("past")}</h2>
           <div className="space-y-3">
             {past.map((apt) => (
               <AppointmentCard
@@ -286,6 +290,19 @@ export function AppointmentsClient({ teamId }: AppointmentsClientProps) {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!cancelTarget}
+        onOpenChange={(open) => !open && setCancelTarget(null)}
+        title={t("cancelAppointment")}
+        description={t("cancelConfirm")}
+        confirmLabel={t("cancelAppointment")}
+        cancelLabel={tc("cancel")}
+        onConfirm={() => {
+          if (cancelTarget) cancelAppointment.mutate({ id: cancelTarget, teamId });
+          setCancelTarget(null);
+        }}
+      />
     </div>
   );
 }
@@ -306,10 +323,10 @@ function AppointmentCard({
   };
   onStatusChange: (id: string, status: string) => void;
 }) {
-  const config =
-    STATUS_CONFIG[appointment.status as keyof typeof STATUS_CONFIG] ??
-    STATUS_CONFIG.scheduled;
-  const StatusIcon = config.icon;
+  const t = useTranslations("appointments");
+  const statusKey = appointment.status as keyof typeof APPOINTMENT_STATUS_CONFIG;
+  const config = APPOINTMENT_STATUS_CONFIG[statusKey] ?? APPOINTMENT_STATUS_CONFIG.scheduled;
+  const StatusIcon = STATUS_ICONS[statusKey] ?? Clock;
   const dateStr = new Date(appointment.scheduledAt).toLocaleDateString(
     undefined,
     { weekday: "short", month: "short", day: "numeric" }
@@ -326,7 +343,7 @@ function AppointmentCard({
           <StatusIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
           <CardTitle className="text-base">{appointment.leadName}</CardTitle>
           <Badge className={config.color} variant="outline">
-            {config.label}
+            {t(`statuses.${appointment.status}`)}
           </Badge>
         </div>
         <DropdownMenu>
@@ -340,7 +357,7 @@ function AppointmentCard({
               <DropdownMenuItem
                 onClick={() => onStatusChange(appointment.id, "confirmed")}
               >
-                <CheckCircle2 className="mr-2 h-4 w-4" /> Confirm
+                <CheckCircle2 className="mr-2 h-4 w-4" /> {t("confirm")}
               </DropdownMenuItem>
             )}
             {(appointment.status === "scheduled" ||
@@ -351,14 +368,14 @@ function AppointmentCard({
                     onStatusChange(appointment.id, "completed")
                   }
                 >
-                  <CheckCircle2 className="mr-2 h-4 w-4" /> Mark completed
+                  <CheckCircle2 className="mr-2 h-4 w-4" /> {t("markCompleted")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() =>
                     onStatusChange(appointment.id, "no_show")
                   }
                 >
-                  <AlertCircle className="mr-2 h-4 w-4" /> No show
+                  <AlertCircle className="mr-2 h-4 w-4" /> {t("noShow")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="text-destructive"
@@ -366,7 +383,7 @@ function AppointmentCard({
                     onStatusChange(appointment.id, "cancelled")
                   }
                 >
-                  <XCircle className="mr-2 h-4 w-4" /> Cancel
+                  <XCircle className="mr-2 h-4 w-4" /> {t("cancelAppointment")}
                 </DropdownMenuItem>
               </>
             )}
@@ -377,11 +394,11 @@ function AppointmentCard({
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
           <span className="flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5" />
-            {dateStr} at {timeStr}
+            {dateStr} {t("at")} {timeStr}
           </span>
           <span className="flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" />
-            {appointment.durationMinutes} min
+            {appointment.durationMinutes} {t("minutes")}
           </span>
           <span className="flex items-center gap-1">
             <Phone className="h-3.5 w-3.5" />
@@ -395,7 +412,7 @@ function AppointmentCard({
               className="flex items-center gap-1 text-primary hover:underline"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              Join meeting
+              {t("joinMeeting")}
             </a>
           )}
         </div>

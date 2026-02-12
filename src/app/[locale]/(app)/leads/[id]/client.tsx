@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Trash2, Clock } from "lucide-react";
@@ -15,17 +16,9 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLead, useLeadTimeline, useMoveLeadStage, useDeleteLead } from "@/hooks/use-leads";
-import { STAGE_COLORS, type LeadStage } from "@/types";
+import { STAGE_COLORS, STAGE_LABELS, type LeadStage } from "@/types";
 import { cn } from "@/lib/utils";
-
-const STAGE_LABELS: Record<string, string> = {
-  new: "New",
-  contacted: "Contacted",
-  qualifying: "Qualifying",
-  qualified: "Qualified",
-  appointment_scheduled: "Scheduled",
-  disqualified: "Disqualified",
-};
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface LeadDetailClientProps {
   id: string;
@@ -35,11 +28,14 @@ interface LeadDetailClientProps {
 
 export function LeadDetailClient({ id, teamId, locale }: LeadDetailClientProps) {
   const t = useTranslations("leads");
+  const tc = useTranslations("common");
+  const tPipeline = useTranslations("pipeline");
   const router = useRouter();
   const { data: lead, isLoading } = useLead(id, teamId);
   const { data: timeline } = useLeadTimeline(id);
   const moveStage = useMoveLeadStage();
   const deleteLead = useDeleteLead();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -56,14 +52,14 @@ export function LeadDetailClient({ id, teamId, locale }: LeadDetailClientProps) 
   if (!lead) {
     return (
       <div className="flex flex-col items-center justify-center py-24">
-        <p className="text-muted-foreground">Lead not found</p>
+        <p className="text-muted-foreground">{t("notFound")}</p>
         <Button
           variant="ghost"
           className="mt-4"
           onClick={() => router.push(`/${locale}/pipeline`)}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to pipeline
+          {t("backToPipeline")}
         </Button>
       </div>
     );
@@ -74,7 +70,6 @@ export function LeadDetailClient({ id, teamId, locale }: LeadDetailClientProps) 
   };
 
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this lead?")) return;
     await deleteLead.mutateAsync({ id: lead.id, teamId });
     router.push(`/${locale}/pipeline`);
   };
@@ -96,12 +91,12 @@ export function LeadDetailClient({ id, teamId, locale }: LeadDetailClientProps) 
             STAGE_COLORS[lead.stage as LeadStage] ?? "bg-gray-400"
           )}
         >
-          {STAGE_LABELS[lead.stage] ?? lead.stage}
+          {tPipeline(`stages.${lead.stage === "appointment_scheduled" ? "appointmentScheduled" : lead.stage}`)}
         </Badge>
         <div className="ml-auto">
-          <Button variant="destructive" size="sm" onClick={handleDelete}>
+          <Button variant="destructive" size="sm" onClick={() => setDeleteDialogOpen(true)}>
             <Trash2 className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Delete</span>
+            <span className="hidden sm:inline">{tc("delete")}</span>
           </Button>
         </div>
       </div>
@@ -177,7 +172,7 @@ export function LeadDetailClient({ id, teamId, locale }: LeadDetailClientProps) 
             </CardHeader>
             <CardContent>
               {!timeline || timeline.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No activity yet</p>
+                <p className="text-sm text-muted-foreground">{t("noActivity")}</p>
               ) : (
                 <div className="space-y-3">
                   {timeline.map((entry) => (
@@ -191,20 +186,20 @@ export function LeadDetailClient({ id, teamId, locale }: LeadDetailClientProps) 
                           {entry.fromStatus ? (
                             <>
                               <span className="font-medium">
-                                {STAGE_LABELS[entry.fromStatus] ?? entry.fromStatus}
+                                {STAGE_LABELS[entry.fromStatus as LeadStage] ?? entry.fromStatus}
                               </span>
                               {" → "}
                             </>
                           ) : (
-                            "Created as "
+                            t("createdAs")
                           )}
                           <span className="font-medium">
-                            {STAGE_LABELS[entry.toStatus] ?? entry.toStatus}
+                            {STAGE_LABELS[entry.toStatus as LeadStage] ?? entry.toStatus}
                           </span>
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {new Date(entry.createdAt).toLocaleString()}
-                          {entry.changedBy && ` by ${entry.changedBy}`}
+                          {entry.changedBy && ` ${t("by")} ${entry.changedBy}`}
                         </p>
                       </div>
                     </div>
@@ -215,6 +210,16 @@ export function LeadDetailClient({ id, teamId, locale }: LeadDetailClientProps) 
           </Card>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title={tc("delete")}
+        description={t("deleteConfirm")}
+        confirmLabel={tc("delete")}
+        cancelLabel={tc("cancel")}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

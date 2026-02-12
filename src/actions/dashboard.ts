@@ -3,8 +3,10 @@
 import { db } from "@/lib/db";
 import { leads, conversations, appointments, leadStatusHistory } from "@/lib/db/schema";
 import { eq, and, gte, count, sql, desc } from "drizzle-orm";
+import { authorizeTeam } from "@/lib/auth/session";
 
 export async function getDashboardStats(teamId: string) {
+  await authorizeTeam(teamId);
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -65,6 +67,7 @@ export async function getDashboardStats(teamId: string) {
 }
 
 export async function getRecentActivity(teamId: string, limit = 10) {
+  await authorizeTeam(teamId);
   const recent = await db
     .select({
       id: leadStatusHistory.id,

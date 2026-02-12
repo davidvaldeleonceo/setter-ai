@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, pgEnum, index } from "drizzle-orm/pg-core";
 import { createId } from "../utils";
 import { teams } from "./teams";
 import { conversations } from "./conversations";
@@ -27,4 +27,7 @@ export const messages = pgTable("messages", {
   deliveryStatus: deliveryStatusEnum("delivery_status").default("pending").notNull(),
   whatsappMessageId: text("whatsapp_message_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("messages_conversation_created_idx").on(table.conversationId, table.createdAt),
+]);

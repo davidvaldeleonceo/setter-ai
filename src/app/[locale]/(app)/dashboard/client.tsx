@@ -5,15 +5,7 @@ import { Users, TrendingUp, Calendar, MessageSquare, Clock, ArrowRight } from "l
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboardStats, useRecentActivity } from "@/hooks/use-dashboard";
-
-const STAGE_LABELS: Record<string, string> = {
-  new: "New",
-  contacted: "Contacted",
-  qualifying: "Qualifying",
-  qualified: "Qualified",
-  appointment_scheduled: "Scheduled",
-  disqualified: "Disqualified",
-};
+import { STAGE_LABELS, type LeadStage } from "@/types";
 
 interface DashboardClientProps {
   teamId: string;
@@ -84,7 +76,7 @@ export function DashboardClient({ teamId }: DashboardClientProps) {
             </div>
           ) : !activity || activity.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No recent activity. Leads and conversations will appear here.
+              {t("noActivity")}
             </p>
           ) : (
             <div className="space-y-3">
@@ -98,13 +90,13 @@ export function DashboardClient({ teamId }: DashboardClientProps) {
                   {entry.fromStatus && (
                     <>
                       <span className="text-muted-foreground">
-                        {STAGE_LABELS[entry.fromStatus] ?? entry.fromStatus}
+                        {STAGE_LABELS[entry.fromStatus as LeadStage] ?? entry.fromStatus}
                       </span>
                       <ArrowRight className="h-3 w-3 text-muted-foreground" />
                     </>
                   )}
                   <span className="text-muted-foreground">
-                    {STAGE_LABELS[entry.toStatus] ?? entry.toStatus}
+                    {STAGE_LABELS[entry.toStatus as LeadStage] ?? entry.toStatus}
                   </span>
                   <span className="ml-auto text-xs text-muted-foreground">
                     {new Date(entry.createdAt).toLocaleDateString()}
